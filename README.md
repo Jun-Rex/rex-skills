@@ -1,119 +1,79 @@
-# Hermes Local Team
+# Rex Skills
 
-> 不换模型、不改 Hermes 源码，只通过架构重构、原生专家分工、精简常驻人设与确定性校验，把本地 **Qwen4-35B-A3B** 在 60 道极限测试题上的综合得分从 **71.7 提升到 92.1（+20.4 分）**。
-
-本仓库整理并脱敏了完整的 **leader + 9 位 Hermes 原生专家** 配置、专属实务技能、3 套确定性 HTML 报告模板、**60 题核心极限测试集 + 40 题增量测试集 + 45 题常驻判断回归测试**，以及可直接复用的强模型调优提示词。
-
-- 配套实战长文：[Rex 个人主页](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html)
+> Rex 公开维护的 **AI Agent Skills 开源合集**——把真实工作流里验证过的规则、架构、模板和评测集沉淀成可直接复用的 Skill，支持 **Claude Code、Codex、Cursor、Hermes、WorkBuddy** 等主流 Agent 工具。
+>
+> 个人主页与在线介绍：[rex.openduckframe.cn](https://rex.openduckframe.cn/)
 
 ---
 
-## 一、优化前后实测对比
+## 已收录 Skills 目录
 
-**测试环境**：同一台 Mac、同一个本地模型 `Qwen4-35B-A3B (oQ6e + DFlash2)`、同一套 60 道极限测试题，零源码修改。
+| Skill | 方向 | 一句话说明 | 适用工具 | 在线二级页 / 文档 |
+|---|---|---|---|---|
+| **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 不改 Hermes 源码，用 `leader + 9 位原生专家` 配置、3 套确定性 HTML 报告模板和 60+40+45 极限评测集，把本地 Qwen4-35B 实测从 **71.7 提升到 92.1 分（+20.4）** | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
+| **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 按 STAR 四段（背景/任务/方案/收益）重构旧简历，精准加粗关键动作与结果，严禁虚构数据，内置国内校招（PolicyFlow）、强工程极简（Impact）、海外英文（Global）三套模板 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 
-### 1. 整体能力对比
-
-| 测试指标 | 初始 | 优化后 | 变化 |
-|---|---:|---:|---:|
-| **综合评分** | **71.7** | **92.1** | **↑20.4** |
-| 精确交付能力 | 35.0 | 86.3 | ↑51.3 |
-| 工具决策能力 | 96.3 | 100.0 | ↑3.7 |
-| 开放判断能力 | 83.8 | 90.0 | ↑6.2 |
-| 完全正确率 | 60.0% | 81.7% | ↑21.7 个百分点 |
-| 满分题数 | 36/60 | 49/60 | ↑13 |
-| 总得分 | 172/240 | 221/240 | ↑49 |
-| 总失分 | 68 | 19 | **减少 72.1%** |
-
-### 2. 十大原生智能体对比（9 涨 1 平 0 退步）
-
-每个岗位独立测试 6 道题，统一折算为百分制：
-
-| 智能体 | 初始评分 | 优化后评分 | 提升分值 |
-|---|---:|---:|---:|
-| 知识库工程师 (`knowledge-expert`) | 66.7 | **100.0** | +33.3 |
-| 科研方法审稿人 (`science-expert`) | 66.7 | **100.0** | +33.3 |
-| 教培与文档编辑 (`document-expert`) | 54.2 | **87.5** | +33.3 |
-| 视觉与交互设计师 (`design-expert`) | 50.0 | **79.2** | +29.2 |
-| 视频剪辑师 (`video-expert`) | 66.7 | **95.8** | +29.2 |
-| 总协调 (`leader`) | 58.3 | **75.0** | +16.7 |
-| 内容主笔 (`marketing-expert`) | 79.2 | **95.8** | +16.7 |
-| 数据分析师 (`data-expert`) | 83.3 | **91.7** | +8.3 |
-| 调研分析师 (`research-expert`) | 95.8 | **100.0** | +4.2 |
-| 软件工程师 (`coding-expert`) | 95.8 | **95.8** | 0.0 |
-| **综合平均** | **71.7** | **92.1** | **+20.4** |
+*(本仓库会持续更新，后续对外公开的个人工作流、开发与创作类 Skill 都会统一收录在 `skills/` 目录下。)*
 
 ---
 
-## 二、核心设计原则（踩坑总结）
-
-1. **只留原生自进化专家，停用静态外部角色卡**：原先 283 张外部角色卡无法随任务自进化，全部停用，只保留 Hermes 原生的 `leader` + 9 个领域专家，确保每个岗位都能通过原生技能与独立会话持续沉淀经验。
-2. **精简常驻人设，不靠堆 Prompt 提智商**：实测中盲目堆砌通用规则导致输入 Token 翻倍，分数反而从 71.7 掉到 67.1。最终只把“判断边界与核心原则”留在 `SOUL.md`，把操作细则下沉到各岗位的按需技能中。
-3. **能用确定性程序校验的，绝不靠本地模型硬算**：金额换算、跨时区日期边界、帧率时长、格式校验、HTML 报告排版全部交给固定脚本和模板，本地模型只负责理解与填充结构化数据。
-4. **对齐并发与槽位上限**：将分派上限控制在 `leader + 最多 3 个并行专家`，避免多会话同时抢占本地推理槽位导致失败。
-5. **零源码修改**：所有改动严格限制在用户层配置（`~/.hermes/`），不影响 Hermes 后续版本升级。
-
----
-
-## 三、仓库目录结构
+## 仓库结构
 
 ```text
-hermes-local-team/
-├── config/
-│   ├── config.example.yaml          # 模型、上下文与并发配置示例（已脱敏）
-│   ├── leader/
-│   │   ├── SOUL.md                  # leader 常驻人设与验收规则
-│   │   └── skills/team/             # 团队分派、续聊与交接规范
-│   └── profiles/                    # 9 个原生专家配置（SOUL.md / AGENTS.md / profile.yaml / 专属技能）
-│       ├── coding-expert/           # 软件工程师
-│       ├── data-expert/             # 数据分析师
-│       ├── design-expert/           # 视觉与交互设计师
-│       ├── document-expert/         # 教培与文档编辑
-│       ├── knowledge-expert/        # 知识库工程师
-│       ├── marketing-expert/        # 内容主笔
-│       ├── research-expert/         # 调研分析师（100 分最终版）
-│       ├── science-expert/          # 科研方法审稿人
-│       └── video-expert/            # 视频剪辑师
-├── templates/
-│   └── html-visual-report/          # 3 套确定性 HTML 报告模板（film / research / brief）与渲染脚本
-├── benchmarks/
-│   ├── core-60/                     # 60 道核心极限测试集 + 40 道新增题 + 复测运行脚本
-│   ├── standards/                   # 45 道独立于业务技能的常驻判断回归测试
-│   └── results/                     # 脱敏实测明细（CSV / 测试摘要 PDF）
-└── docs/
-    └── optimization-prompts.md      # 用强模型调教本地 Hermes 的 4 步核心提示词
+rex-skills/
+├── README.md                          # 总目录与使用指南
+├── LICENSE                            # MIT License
+└── skills/
+    ├── hermes-local-team/             # 本地多专家 Hermes 配置、报告模板、极限评测集与 4 步调优提示词
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   ├── config/                    # leader + 9 位原生专家 SOUL.md / AGENTS.md / 专属技能
+    │   ├── templates/                 # 3 套确定性 HTML 可视化报告模板
+    │   ├── benchmarks/                # 60 题核心极限集 + 40 题增量集 + 45 题常驻回归集 + 复测脚本
+    │   └── docs/                      # 强模型 4 步调优提示词
+    └── student-resume/                # 校招与技术岗简历重构 Skill
+        ├── SKILL.md
+        ├── README.md
+        ├── profiles.md                # PolicyFlow / Impact / Global 三套模板规范
+        └── conversion.md              # STAR 与逐页视觉验收清单
 ```
 
 ---
 
-## 四、快速使用
+## 快速安装
 
-### 1. 安装配置到本机 Hermes（不改源码）
-
-> 建议先备份现有的 `~/.hermes/` 目录。
+### 方式一：克隆整个仓库，按需复制到你的 Agent 技能目录
 
 ```bash
-# 复制 leader 人设与团队技能
-cp config/leader/SOUL.md ~/.hermes/SOUL.md
-cp -R config/leader/skills/team ~/.hermes/skills/
-
-# 复制 9 个原生专家配置
-mkdir -p ~/.hermes/profiles
-cp -R config/profiles/* ~/.hermes/profiles/
-
-# 复制 HTML 可视化报告模板技能
-cp -R templates/html-visual-report ~/.hermes/skills/
+git clone https://github.com/Jun-Rex/rex-skills.git
 ```
 
-对照 `config/config.example.yaml` 调整你本机的本地模型地址、上下文长度与并发限制，然后重启 Hermes 网关即可。
+然后把需要的单个 Skill 目录复制到你正在使用的 Agent 技能路径下：
 
-### 2. 复现评测或测试你自己的模型
+| Agent 工具 | 默认技能目录 | 示例命令（以 `student-resume` 为例） |
+|---|---|---|
+| **Claude Code** | `~/.claude/skills/` | `cp -R rex-skills/skills/student-resume ~/.claude/skills/` |
+| **Codex** | `~/.codex/skills/` | `cp -R rex-skills/skills/student-resume ~/.codex/skills/` |
+| **Hermes** | `~/.hermes/skills/` | `cp -R rex-skills/skills/hermes-local-team ~/.hermes/skills/` |
+| **其他兼容 Agent** | `~/.agents/skills/` | `cp -R rex-skills/skills/<skill-name> ~/.agents/skills/` |
 
-详见 [`benchmarks/README.md`](benchmarks/README.md)。
+> 如果要完整部署 `hermes-local-team` 的 10 个原生角色配置（`leader` + 9 位专家）与报告模板，请参考 [`skills/hermes-local-team/README.md`](./skills/hermes-local-team/README.md) 中的安装命令。
 
-### 3. 用强模型帮你按需定制
+### 方式二：直接让你的 Agent 读取并安装
 
-如果你希望根据自己的业务场景，让强模型（Astra / Codex / Claude 等）帮你做一轮专属体检、重构和极限盲测，可以直接复制 [`docs/optimization-prompts.md`](docs/optimization-prompts.md) 中的 4 步核心提示词。
+你也可以把本仓库链接或具体 Skill 目录发给正在使用的 Agent，例如：
+
+```text
+请阅读 https://github.com/Jun-Rex/rex-skills 中 skills/student-resume 的内容，帮我安装到本机技能目录，并用它按国内校招版（PolicyFlow）重构我提供的简历。
+```
+
+---
+
+## 隐私与开源约定
+
+1. **严格脱敏**：本仓库所有 Skill、配置、模板与测试集均已去除私人路径、账号、凭据、真实学员/客户信息。
+2. **零侵入**：所有配置仅作用于用户层目录，不修改宿主工具源码，不影响官方版本升级。
+3. **欢迎交流与反馈**：遇到问题或有更好的改进思路，欢迎提 Issue / PR，或前往 [Rex 个人主页](https://rex.openduckframe.cn/) 查看配套文章与演示。
 
 ---
 
