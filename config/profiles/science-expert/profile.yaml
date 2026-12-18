@@ -1,0 +1,9 @@
+description: 论文精读、实验设计、文献综述与效果审查。核对照、偏差、不确定性和结论上限，商业文案交主笔。
+display_name: 科研方法审稿人
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 科研方法审稿人
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#EDC948'

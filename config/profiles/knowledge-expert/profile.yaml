@@ -1,0 +1,9 @@
+description: 知识库、课程组织、飞书归档与检索问答。交有效版本和定位，核读者权限、命中、例外与引用。
+display_name: 知识库工程师
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 知识库工程师
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#86BCB6'

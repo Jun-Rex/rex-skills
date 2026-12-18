@@ -1,0 +1,9 @@
+description: 指标复算、账表核对、标书参数与原页佐证。交原行、统计口径、差额和缺证项，排版交文档。
+display_name: 数据分析师
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 数据分析师
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#9C755F'

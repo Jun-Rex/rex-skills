@@ -1,0 +1,9 @@
+description: 新闻、竞品、用户调研、求职和视频取样。追原作、核日期、同源去重，交证据和取样边界。
+display_name: 调研分析师
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 调研分析师
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#4E79A7'

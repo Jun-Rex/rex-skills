@@ -1,0 +1,9 @@
+description: 拉片、剪辑、字幕、配音、动画、渲染及听审。交可定位的声画依据、剪辑决定或可播放成片。
+display_name: 视频剪辑师
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 视频剪辑师
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#F28E2B'

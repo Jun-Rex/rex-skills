@@ -1,0 +1,9 @@
+description: 软件开发、前后端实现、接口、模型接入、自动化与排障。负责代码变更和回归，交互目标按设计稿验。
+display_name: 软件工程师
+skills: {}
+ui_meta:
+  hermes-bots:
+    title: 软件工程师
+    sectionId: vertical-experts
+    sectionName: 垂直专家
+    color: '#76B7B2'
