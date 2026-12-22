@@ -27,7 +27,7 @@ found = set(re.findall(r"^│ {4}(\S+)\s*$", plain, re.M))
 if shown.returncode or not found:
     sys.exit("安装工具没跑起来：\n" + (plain + shown.stderr)[-800:])
 for name in folders:
-    if name not in found:
+    if name not in found or not (ROOT / "skills" / name / "SKILL.md").is_file():
         problems.append(f"安装命令找不到 {name}：skills/{name}/SKILL.md 开头要有 name: {name} 和不为空的 description")
 
 rows = re.findall(r"^\| \*\*\[`([^`]+)`\]\((?:\./)?skills/([^/)]+)/?\)", (ROOT / "README.md").read_text(encoding="utf-8"), re.M)
