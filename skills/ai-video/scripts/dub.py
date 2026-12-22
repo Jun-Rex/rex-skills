@@ -62,22 +62,23 @@ def compare(want, heard):
 
 def clauses(line):
     """按标点切成小句。1,967 和 12:30 里的标点不切，切完去掉引号"""
-    parts = re.split(r"[，。？！；：、…]+|(?<!\d)[,.:;?!]+|[,.:;?!]+(?!\d)", line)
+    parts = re.split(r"[。？！；、…?!;]+|(?<!\d)[，：,.:]+|[，：,.:]+(?!\d)", line)
     return [x for x in (p.strip(" “”\"‘’") for p in parts) if words(x)]
 
 
 def cut_points(line, text, stamps, lead, length):
-    """这句的几小句各从第几秒开始。听写给的时间够用就用，不够就按字数分"""
+    """这句的几小句各从第几秒开始。听写给的时间够用就用，不够就按字数分，念得太快分不开就整句一条"""
     show, say = clauses(line) or [line], clauses(text)
     size = [max(1, words(x)) for x in (say if len(say) == len(show) else show)]
-    starts = [0.0]
-    for k in range(1, len(show)):
-        share = sum(size[:k]) / sum(size)
-        at = share * length
-        if len(stamps) >= .8 * sum(size):
-            at = stamps[min(len(stamps) - 1, round(share * len(stamps)))][0] / 1000 - lead
-        starts.append(min(max(at, starts[-1] + .2), max(length - .2, starts[-1])))
-    return [(s, e, x) for s, e, x in zip(starts, starts[1:] + [length], show) if e > s]
+    shares = [sum(size[:k]) / sum(size) for k in range(len(show))]
+    plans = [[x * length for x in shares], [0.0]]
+    if len(stamps) >= .8 * sum(size):
+        plans.insert(0, [0.0] + [stamps[min(len(stamps) - 1, round(x * len(stamps)))][0] / 1000 - lead for x in shares[1:]])
+    for starts in plans:
+        ends = starts[1:] + [length]
+        if len(starts) == 1 or min(e - s for s, e in zip(starts, ends)) >= .25:
+            break
+    return list(zip(starts, ends, show if len(starts) == len(show) else [" ".join(show)]))
 
 
 def srt_time(x):
@@ -104,25 +105,29 @@ def place(folder, lines, own):
             sys.exit(f"缺「{tone}」的参考音，要有 {wav} 和 {txt}")
         refs[tone] = (wav, read(txt), hashlib.sha1(wav.read_bytes() + read(txt).encode()).hexdigest())
     files = []
-    for tone, text in lines:
-        mark = hashlib.sha1((refs[tone][2] + text).encode()).hexdigest()[:8]
+    for i, (tone, text) in enumerate(lines):
+        again = lines[:i].count((tone, text))  # 同一句话说了两遍，各存各的
+        mark = hashlib.sha1((refs[tone][2] + text + str(again or "")).encode()).hexdigest()[:8]
         files.append(folder / f"配音/{''.join(sayable(text)[:8]).replace('?', '')}-{mark}.wav")
     return files, refs
 
 
 def keep_best(wav, text, first, speak, listen):
-    """念几遍，留听写最对得上的。几遍都完了才换上，中途停了，原来那遍还在。返回 (错几个字, 念到第几个种子)"""
+    """念几遍，留听写最对得上的。几遍都完了才换上，中途停了、念出来没声音，原来那遍都还在。返回 (错几个字, 念到第几个种子)"""
     trial, chosen, best, seed = wav.with_name("试.wav.tmp"), wav.with_name("最好.wav.tmp"), None, first
     for seed in range(first, first + TRIES):
         speak(seed, trial)
-        bad = compare(sayable(text), listen(trial)[0])[0]
-        if best is None or bad < best:
+        heard = listen(trial)[0]
+        bad = compare(sayable(text), heard)[0]
+        if heard and (best is None or bad < best):
             best = bad
             trial.replace(chosen)
         if not bad:
             break
-    chosen.replace(wav)
     trial.unlink(missing_ok=True)
+    if best is None:
+        sys.exit(f"「{text}」念了 {TRIES} 遍都听不出字，换个说法，或者看看参考音是不是坏了")
+    chosen.replace(wav)
     return best, seed
 
 
