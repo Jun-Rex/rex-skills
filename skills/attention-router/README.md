@@ -8,10 +8,10 @@
 ## 安装
 
 ```bash
-npx skills add Jun-Rex/rex-skills --skill attention-router
+npx skills add Jun-Rex/rex-skills -g --skill attention-router
 ```
 
-需要 Python 3.9 以上。装好后新开一个对话，对 Agent 说：
+电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。运行时要 Python 3.9 以上。装好后新开一个对话，对 Agent 说：
 
 ```text
 用 attention-router 接入夜间渲染。成功就别打扰我，超时先查进度，只有我需要选版本时才提醒。

@@ -90,6 +90,14 @@ hermes-local-team/
 
 ### 1. 安装配置到本机 Hermes（不改源码）
 
+先把整个 Skill 装进你的 AI 工具，配置、模板和测试集会一起下载。电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。
+
+```bash
+npx skills add Jun-Rex/rex-skills -g --skill hermes-local-team
+```
+
+再到装好的 `hermes-local-team` 文件夹里，把配置复制给 Hermes：
+
 > 建议先备份现有的 `~/.hermes/` 目录。
 
 ```bash

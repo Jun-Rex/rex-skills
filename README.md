@@ -7,15 +7,15 @@
 ## 一条命令安装
 
 ```bash
-npx skills add Jun-Rex/rex-skills
+npx skills add Jun-Rex/rex-skills -g
 ```
 
-粘进终端，用方向键和空格挑要装的 Skill，再选你在用的工具。装好后新开一个对话就能用。电脑上要有 [Node.js](https://nodejs.org/)。
+粘进终端，用方向键和空格挑要装的 Skill，再选你在用的工具。装好后新开一个对话就能用。`-g` 是装到你的用户目录，在哪个文件夹打开都能用。电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。
 
 只装其中一个，在后面加上名字：
 
 ```bash
-npx skills add Jun-Rex/rex-skills --skill student-resume
+npx skills add Jun-Rex/rex-skills -g --skill student-resume
 ```
 
 ---
@@ -44,6 +44,7 @@ rex-skills/
     ├── attention-router/              # 个人通知中心：什么时候该打断你
     │   ├── SKILL.md
     │   ├── README.md
+    │   ├── agents/                    # Codex 里的显示名和默认提示
     │   ├── references/                # 接入、渠道、交接等说明
     │   └── scripts/                   # 收件箱与路由命令
     ├── boss-greeting/                 # BOSS 直聘打招呼消息

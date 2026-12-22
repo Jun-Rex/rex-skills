@@ -5,10 +5,10 @@
 ## 安装
 
 ```bash
-npx skills add Jun-Rex/rex-skills --skill boss-greeting
+npx skills add Jun-Rex/rex-skills -g --skill boss-greeting
 ```
 
-装好后新开一个对话，说「用 boss-greeting 帮我写招呼语」，再把简历和岗位 JD 贴给它。
+电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。装好后新开一个对话，说「用 boss-greeting 帮我写招呼语」，再把简历和岗位 JD 贴给它。
 
 用 ChatGPT、豆包、Kimi 这类聊天 AI 的，打开 [SKILL.md](./SKILL.md)，把全文复制进对话，接着贴上简历和岗位 JD，说「按上面的要求帮我写」。
 
