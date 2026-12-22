@@ -24,6 +24,7 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 
 | Skill | 方向 | 一句话说明 | 适用工具 | 在线二级页 / 文档 |
 |---|---|---|---|---|
+| **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 先问你要一件真事，再带着你写稿、让另一个 AI 装路人挑毛病、用你自己的声音配音、听写核对、做画面和字幕，也能让你的照片开口说话 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [使用说明](./skills/ai-video/README.md) |
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 不改 Hermes 源码，用 `leader + 9 位原生专家` 配置、3 套确定性 HTML 报告模板和 60+40+45 极限评测集，把本地 Qwen4-35B 实测从 **71.7 提升到 92.1 分（+20.4）** | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
 | **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 按 STAR 四段（背景/任务/方案/收益）重构旧简历，精准加粗关键动作与结果，严禁虚构数据，内置国内校招（PolicyFlow）、强工程极简（Impact）、海外英文（Global）三套模板 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 | **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
@@ -41,6 +42,11 @@ rex-skills/
 ├── LICENSE                            # MIT License
 ├── scripts/check.py                   # 合并前自动跑：目录、名称、说明是否齐全
 └── skills/
+    ├── ai-video/                      # 拿一件真事，做一条 AI 视频
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   ├── references/voice.md        # 录六种语气、装配音模型、怎么跑
+    │   └── scripts/dub.py             # 逐句配音、听写核对、拼整轨和字幕
     ├── attention-router/              # 个人通知中心：什么时候该打断你
     │   ├── SKILL.md
     │   ├── README.md
