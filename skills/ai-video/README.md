@@ -10,7 +10,9 @@
 npx skills add Jun-Rex/rex-skills -g --skill ai-video
 ```
 
-电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。装好后新开一个对话，说「用 ai-video 帮我做条视频」。
+电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。中间问你什么，一路按回车就行，最后问要不要再装 `find-skills`，那是安装工具自己的，不想要就选 No。
+
+装好后新开一个对话，说「用 ai-video 帮我做条视频」。
 
 用豆包、Kimi、ChatGPT 这类聊天 AI 的，打开 [SKILL.md](./SKILL.md)，把全文复制进对话，说「照这个带我做条视频」。写稿和挑毛病能做，配音和画面要用能在你电脑上跑命令的 AI，比如 Claude Code、Codex。
 
@@ -18,7 +20,7 @@ npx skills add Jun-Rex/rex-skills -g --skill ai-video
 
 - 一件真事，和几个查得到的数。最好是你自己的事。
 - 一分半钟的录音，手机录就行。
-- 克隆自己的声音来配音，最好有 8G 以上显存的英伟达显卡，或者 16G 以上内存的 M 系列 Mac，再留 10G 空间。普通电脑也能跑，一句话要等两三分钟。不想等就自己念一遍，别的步骤都一样。
+- 克隆自己的声音来配音，最好有 8G 以上显存的英伟达显卡，或者 16G 以上内存的 M 系列 Mac，再留 10G 空间。都没有的话，16G 内存的普通电脑也能跑，一句话要等两三分钟。不想等就自己念一遍，别的步骤都一样。
 
 ## 注意
 

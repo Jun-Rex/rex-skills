@@ -24,9 +24,9 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 
 | Skill | 方向 | 一句话说明 | 适用工具 | 在线二级页 / 文档 |
 |---|---|---|---|---|
-| **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 先问你要一件真事，再带着你写稿、让另一个 AI 装路人挑毛病、用你自己的声音配音、听写核对、做画面和字幕，也能让你的照片开口说话 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [使用说明](./skills/ai-video/README.md) |
-| **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 不改 Hermes 源码，用 `leader + 9 位原生专家` 配置、3 套确定性 HTML 报告模板和 60+40+45 极限评测集，把本地 Qwen4-35B 实测从 **71.7 提升到 92.1 分（+20.4）** | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
-| **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 按 STAR 四段（背景/任务/方案/收益）重构旧简历，精准加粗关键动作与结果，严禁虚构数据，内置国内校招（PolicyFlow）、强工程极简（Impact）、海外英文（Global）三套模板 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
+| **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 把你的一件真事做成一条 AI 视频：它带你写稿，再找个没看过稿子的 AI 挑毛病，用你自己的声音配音，最后画好画面、配上字幕 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/ai-video/README.md) |
+| **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 给自己电脑上跑的 AI 助手 Hermes 配一个小团队：一个带头分活，九个各管一摊。模型没换，60 道难题的综合得分从 71.7 提到 92.1 | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
+| **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 把旧简历改成能直接投的：每个项目讲清你做了什么、结果怎样。没有的数据不编，缺的替你标出来。国内校招、技术岗、海外英文三种版式 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 | **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
 | **[`attention-router`](./skills/attention-router/)** | 通知 / 效率 | 合并 Codex、Claude Code 和后台任务的提醒，重复的合并、解决的撤回，只在需要你做决定时打扰你 | Codex / Claude Code | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [完整项目](https://github.com/Jun-Rex/attention-router) |
 
