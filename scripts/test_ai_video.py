@@ -42,6 +42,9 @@ class Dub(unittest.TestCase):
             cut = dub.cut_points("好，好，好", "好，好，好", stamps, 0, 1.2)
             self.assertEqual(len(cut), 3)
             self.assertTrue(all(e - s >= .25 for s, e, _ in cut))
+        long = [[0, 90]] + [[200 + i * 700, 290 + i * 700] for i in range(4)] + [[3800 + i * 200, 3890 + i * 200] for i in range(5)]
+        self.assertEqual(dub.cut_points("对，这是真事，后面更离谱", "对，这是真事，后面更离谱", long, 0, 5), [(0.0, 3.8, "对 这是真事"), (3.8, 5, "后面更离谱")])
+        self.assertEqual(dub.clauses("我花了1999，3天回本"), ["我花了1999", "3天回本"])
         self.assertEqual(dub.cut_points("快，快，快！", "快，快，快！", [], 0, .4), [(0.0, .4, "快 快 快")])  # 分不开也不许丢字
 
     def test_insert_keeps_the_rest(self):
@@ -75,6 +78,8 @@ class Dub(unittest.TestCase):
         heard = {b"2": ["甲"], b"3": ["甲", "乙"]}
         got = dub.keep_best(wav, "甲乙", 2, lambda seed, to: to.write_bytes(str(seed).encode()), lambda w: (heard[w.read_bytes()], []))
         self.assertEqual((got, wav.read_bytes()), ((0, 3), b"3"))
+        dub.keep_best(wav, "甲乙", 3, lambda seed, to: to.write_bytes(str(seed).encode()), lambda w: (heard[w.read_bytes()], []))
+        self.assertEqual(sorted(p.read_bytes() for p in (self.folder / "配音/换下来的").glob("*.wav")), [b"3", b"old"])  # 换下来的都留着
 
 
 if __name__ == "__main__":

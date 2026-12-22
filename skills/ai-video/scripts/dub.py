@@ -6,7 +6,7 @@
   配音稿.txt            行数和字幕稿一样，每行「语气|要念的话」，拼音写在大括号里代替那个字，如 {chong2}
   参考音/讲解.wav、.txt  稿里用到的每种语气，一段本人录音加一字不差的文字
 跑完得到：配音.wav、字幕.srt、时间.json、听写.md。每句单独存在 配音/，稿子和参考音都没变的不重念。
-  --redo 3,5      这几句换一遍重念
+  --redo 3,5      这几句换一遍重念，旧的留在 配音/换下来的/
   --own           自己念的，每句录一个文件，按顺序放 自己念/01.wav、02.wav…，只听写、拼接、出字幕，不动录音
   --hub hf        从 Hugging Face 下模型。不写就从 ModelScope 下，国内快
 """
@@ -62,23 +62,25 @@ def compare(want, heard):
 
 def clauses(line):
     """按标点切成小句。1,967 和 12:30 里的标点不切，切完去掉引号"""
-    parts = re.split(r"[。？！；、…?!;]+|(?<!\d)[，：,.:]+|[，：,.:]+(?!\d)", line)
+    parts = re.split(r"[，。？！；、…?!;]+|(?<!\d)[：,.:]+|[：,.:]+(?!\d)", line)
     return [x for x in (p.strip(" “”\"‘’") for p in parts) if words(x)]
 
 
 def cut_points(line, text, stamps, lead, length):
-    """这句的几小句各从第几秒开始。听写给的时间够用就用，不够就按字数分，念得太快分不开就整句一条"""
+    """这句的几小句各从第几秒开始。听写给的时间够用就用，不够就按字数分，太短的并进旁边那条"""
     show, say = clauses(line) or [line], clauses(text)
     size = [max(1, words(x)) for x in (say if len(say) == len(show) else show)]
     shares = [sum(size[:k]) / sum(size) for k in range(len(show))]
-    plans = [[x * length for x in shares], [0.0]]
+    starts = [x * length for x in shares]
     if len(stamps) >= .8 * sum(size):
-        plans.insert(0, [0.0] + [stamps[min(len(stamps) - 1, round(x * len(stamps)))][0] / 1000 - lead for x in shares[1:]])
-    for starts in plans:
-        ends = starts[1:] + [length]
-        if len(starts) == 1 or min(e - s for s, e in zip(starts, ends)) >= .25:
-            break
-    return list(zip(starts, ends, show if len(starts) == len(show) else [" ".join(show)]))
+        starts = [0.0] + [stamps[min(len(stamps) - 1, round(x * len(stamps)))][0] / 1000 - lead for x in shares[1:]]
+    cues = []
+    for s, e, x in zip(starts, starts[1:] + [length], show):
+        if cues and min(e - s, cues[-1][1] - cues[-1][0]) < .25:
+            cues[-1] = (cues[-1][0], e, f"{cues[-1][2]} {x}")
+        else:
+            cues.append((s, e, x))
+    return cues
 
 
 def srt_time(x):
@@ -113,7 +115,7 @@ def place(folder, lines, own):
 
 
 def keep_best(wav, text, first, speak, listen):
-    """念几遍，留听写最对得上的。几遍都完了才换上，中途停了、念出来没声音，原来那遍都还在。返回 (错几个字, 念到第几个种子)"""
+    """念几遍，留听写最对得上的，几遍都完了才换上。换下来的旧录音留在 换下来的/，从来不删。返回 (错几个字, 念到第几个种子)"""
     trial, chosen, best, seed = wav.with_name("试.wav.tmp"), wav.with_name("最好.wav.tmp"), None, first
     for seed in range(first, first + TRIES):
         speak(seed, trial)
@@ -127,6 +129,10 @@ def keep_best(wav, text, first, speak, listen):
     trial.unlink(missing_ok=True)
     if best is None:
         sys.exit(f"「{text}」念了 {TRIES} 遍都听不出字，换个说法，或者看看参考音是不是坏了")
+    if wav.exists():
+        old = wav.parent / "换下来的"
+        old.mkdir(exist_ok=True)
+        wav.replace(old / f"{wav.stem}-{len(list(old.glob(f'{wav.stem}-*.wav'))) + 1}.wav")
     chosen.replace(wav)
     return best, seed
 
