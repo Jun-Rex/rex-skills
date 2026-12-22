@@ -10,7 +10,9 @@
 npx skills add Jun-Rex/rex-skills -g --skill ai-video
 ```
 
-电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。装好后新开一个对话，说「用 ai-video 帮我做条视频」。
+电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。中间问你什么，一路按回车就行，最后问要不要再装 `find-skills`，那是安装工具自己的，不想要就选 No。
+
+装好后新开一个对话，说「用 ai-video 帮我做条视频」。
 
 用豆包、Kimi、ChatGPT 这类聊天 AI 的，打开 [SKILL.md](./SKILL.md)，把全文复制进对话，说「照这个带我做条视频」。写稿和挑毛病能做，配音和画面要用能在你电脑上跑命令的 AI，比如 Claude Code、Codex。
 
