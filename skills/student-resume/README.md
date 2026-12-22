@@ -12,7 +12,11 @@
 
 ## 快速使用
 
-将本目录复制到你的 Agent 技能目录（如 `~/.claude/skills/student-resume/`、`~/.codex/skills/student-resume/` 或 WorkBuddy 技能目录），然后附上旧简历与补充项目说明，输入：
+```bash
+npx skills add Jun-Rex/rex-skills --skill student-resume
+```
+
+也可以把本目录复制到你的 Agent 技能目录，比如 `~/.claude/skills/student-resume/`。装好后新开一个对话，附上旧简历与补充项目说明，输入：
 
 ```text
 使用 student-resume 技能，按国内校招版（PolicyFlow）重构这份简历，严格一页并标出待核实项。

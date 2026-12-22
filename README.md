@@ -4,6 +4,20 @@
 >
 > 个人主页与在线介绍：[rex.openduckframe.cn](https://rex.openduckframe.cn/)
 
+## 一条命令安装
+
+```bash
+npx skills add Jun-Rex/rex-skills
+```
+
+粘进终端，用方向键和空格挑要装的 Skill，再选你在用的工具。装好后新开一个对话就能用。电脑上要有 [Node.js](https://nodejs.org/)。
+
+只装其中一个，在后面加上名字：
+
+```bash
+npx skills add Jun-Rex/rex-skills --skill student-resume
+```
+
 ---
 
 ## 已收录 Skills 目录
@@ -12,6 +26,8 @@
 |---|---|---|---|---|
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 不改 Hermes 源码，用 `leader + 9 位原生专家` 配置、3 套确定性 HTML 报告模板和 60+40+45 极限评测集，把本地 Qwen4-35B 实测从 **71.7 提升到 92.1 分（+20.4）** | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
 | **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 按 STAR 四段（背景/任务/方案/收益）重构旧简历，精准加粗关键动作与结果，严禁虚构数据，内置国内校招（PolicyFlow）、强工程极简（Impact）、海外英文（Global）三套模板 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
+| **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
+| **[`attention-router`](./skills/attention-router/)** | 通知 / 效率 | 合并 Codex、Claude Code 和后台任务的提醒，重复的合并、解决的撤回，只在需要你做决定时打扰你 | Codex / Claude Code | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [完整项目](https://github.com/Jun-Rex/attention-router) |
 
 *(本仓库会持续更新，后续对外公开的个人工作流、开发与创作类 Skill 都会统一收录在 `skills/` 目录下。)*
 
@@ -23,7 +39,14 @@
 rex-skills/
 ├── README.md                          # 总目录与使用指南
 ├── LICENSE                            # MIT License
+├── scripts/check.py                   # 合并前自动跑：目录、名称、说明是否齐全
 └── skills/
+    ├── attention-router/              # 个人通知中心：什么时候该打断你
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   ├── references/                # 接入、渠道、交接等说明
+    │   └── scripts/                   # 收件箱与路由命令
+    ├── boss-greeting/                 # BOSS 直聘打招呼消息
     ├── hermes-local-team/             # 本地多专家 Hermes 配置、报告模板、极限评测集与 4 步调优提示词
     │   ├── SKILL.md
     │   ├── README.md
@@ -40,15 +63,13 @@ rex-skills/
 
 ---
 
-## 快速安装
+## 没有 Node.js 时
 
-### 方式一：克隆整个仓库，按需复制到你的 Agent 技能目录
+把仓库下载下来，再把需要的 Skill 文件夹复制到你在用的工具目录：
 
 ```bash
 git clone https://github.com/Jun-Rex/rex-skills.git
 ```
-
-然后把需要的单个 Skill 目录复制到你正在使用的 Agent 技能路径下：
 
 | Agent 工具 | 默认技能目录 | 示例命令（以 `student-resume` 为例） |
 |---|---|---|
@@ -59,9 +80,9 @@ git clone https://github.com/Jun-Rex/rex-skills.git
 
 > 如果要完整部署 `hermes-local-team` 的 10 个原生角色配置（`leader` + 9 位专家）与报告模板，请参考 [`skills/hermes-local-team/README.md`](./skills/hermes-local-team/README.md) 中的安装命令。
 
-### 方式二：直接让你的 Agent 读取并安装
+### 让 Agent 帮你装
 
-你也可以把本仓库链接或具体 Skill 目录发给正在使用的 Agent，例如：
+也可以把本仓库链接或具体 Skill 目录发给正在使用的 Agent，例如：
 
 ```text
 请阅读 https://github.com/Jun-Rex/rex-skills 中 skills/student-resume 的内容，帮我安装到本机技能目录，并用它按国内校招版（PolicyFlow）重构我提供的简历。
