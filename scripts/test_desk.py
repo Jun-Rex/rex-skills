@@ -164,10 +164,16 @@ class Desk(unittest.TestCase):
         self.desk("keep", "aa")
         self.at("aa").write_text("A2\n")
         self.assertIn("没收", self.desk("clear").splitlines()[0])
-        self.at("bb").write_text("B\n")
-        self.assertIn("bb：跟原来的项目撞在 a.txt", self.desk("verify"))
+        self.desk("verify")
         self.desk("keep", "aa")
         self.assertEqual((self.root / "a.txt").read_text(), "A2\n")
+        self.at("bb").write_text("B\n")
+        self.assertIn("让 AI 理顺", self.desk("verify", ok=False))
+        self.desk("keep", "bb", ok=False)
+        self.at("bb").write_text("A2 和 B\n")
+        self.desk("verify")
+        self.desk("keep", "bb")
+        self.assertEqual((self.root / "a.txt").read_text(), "A2 和 B\n")
 
     def test_撞上了一份都不收(self):
         self.desk("set", "aa", "bb")
@@ -310,17 +316,113 @@ class Desk(unittest.TestCase):
         self.desk("verify")
         self.desk("keep", "aa")
 
-    def test_收下又撤回的能再收全(self):
+    def test_收下又撤回_桌子跟着原项目走_不会漏着报收下(self):
         self.desk("set", "aa")
         self.at("aa").write_text("A\n")
         self.desk("verify")
         self.desk("keep", "aa")
         self.assertIn("没有新东西", self.desk("keep", "aa", ok=False))
         self.git("revert", "--no-edit", "HEAD")
+        self.git("commit", "-q", "--amend", "-m", "自己写的说明")
         self.at("aa", "b.txt").write_text("B\n")
-        self.assertIn("a.txt、b.txt", self.desk("verify"))
+        self.assertIn("改了 1 个文件：b.txt", self.desk("verify"))
+        self.assertEqual(self.at("aa").read_text(), (self.root / "a.txt").read_text())
         self.desk("keep", "aa")
-        self.assertEqual((self.root / "a.txt").read_text(), "A\n")
+        self.assertEqual((self.root / "b.txt").read_text(), "B\n")
+
+    def test_收下后反悔_桌子改回去就能撤(self):
+        self.desk("set", "aa", "bb")
+        self.at("aa").write_text("A\n")
+        self.at("bb", "b.txt").write_text("B\n")
+        self.desk("verify")
+        self.desk("keep", "aa", "bb")
+        self.git("commit", "-q", "--amend", "-m", "改了说明")
+        self.at("aa").write_text("一\n二\n三\n四\n五\n")
+        self.desk("verify")
+        self.desk("keep", "aa")
+        self.assertEqual(((self.root / "a.txt").read_text()[0], (self.root / "b.txt").read_text()), ("一", "B\n"))
+
+    def test_深处叫coverage的文件夹被忽略也要说(self):
+        (self.root / ".gitignore").write_text("node_modules\n.env\ncoverage\n")
+        self.save()
+        self.desk("set", "aa")
+        (self.root / ".desks/aa/pages/coverage").mkdir(parents=True)
+        self.at("aa", "pages/coverage/index.js").write_text("x")
+        self.assertIn("pages/coverage/index.js 被项目的忽略规则挡住", self.desk("verify"))
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+
+    def test_进过Git又被忽略的文件也存得下(self):
+        (self.root / "dist").mkdir()
+        (self.root / "dist/old.js").write_text("x")
+        self.save()
+        (self.root / ".gitignore").write_text("node_modules\n.env\ndist\n")
+        self.save()
+        self.desk("set", "aa")
+        self.at("aa", "dist/old.js").unlink()
+        self.assertIn("删掉了 dist/old.js", self.desk("verify"))
+        self.desk("keep", "aa")
+
+    def test_原项目修好再摆_用新代码(self):
+        (self.root / "s.js").write_text("process.exit(1)")
+        self.save()
+        self.desk("set", "aa", ok=False)
+        (self.root / "s.js").write_text(SERVER)
+        self.save()
+        self.desk("set", "aa")
+        self.assertIn("什么都没改", self.desk("verify"))
+
+    def test_一起开的后端也关得掉(self):
+        with socket.socket() as k:
+            k.bind(("127.0.0.1", 0))
+            port = k.getsockname()[1]
+        (self.root / "api.js").write_text(f"require('http').createServer((q,r)=>r.end()).listen({port})")
+        (self.root / "package.json").write_text(json.dumps({"scripts": {"dev": "node api.js & node s.js"}}))
+        self.save()
+        self.assertIn("同时开几个程序", self.desk("check"))
+        self.desk("set", "aa")
+        self.at("aa", "s.js").write_text("坏了(")
+        self.desk("verify", ok=False)
+        self.at("aa", "s.js").write_text(SERVER + "//好了")
+        self.desk("verify")
+        self.desk("clear", "--yes", "aa")
+        with socket.socket() as k:
+            self.assertNotEqual(k.connect_ex(("127.0.0.1", port)), 0)
+
+    def test_自带Git的文件夹收不进就直说(self):
+        self.desk("set", "aa")
+        ui = self.root / ".desks/aa/ui"
+        ui.mkdir()
+        (ui / "x.js").write_text("x")
+        self.git("init", "-q", cwd=ui)
+        self.assertIn("自带 Git", self.desk("verify", ok=False))
+        shutil.rmtree(ui / ".git")
+        self.desk("verify")
+        self.desk("keep", "aa")
+        self.assertTrue((self.root / "ui/x.js").exists())
+
+    @unittest.skipUnless(sys.platform == "darwin", "只有 Mac 的磁盘不分大小写")
+    def test_只改大小写带不过去就直说(self):
+        self.desk("set", "aa")
+        self.git("mv", "b.txt", "B.txt", cwd=self.root / ".desks/aa")
+        self.assertIn("大小写", self.desk("verify", ok=False))
+
+    def test_每次启动都改的文件不算改动_也不害桌子互相撞(self):
+        (self.root / "package.json").write_text(json.dumps({"scripts": {"predev": "date +%s%N$$ > gen.txt", "dev": "node s.js"}}))
+        (self.root / "gen.txt").write_text("0\n")
+        self.save()
+        self.desk("set", "aa", "bb")
+        for n in ("aa", "bb"):
+            os.killpg(self.state()["desks"][n]["pid"], signal.SIGKILL)
+        self.desk("set", "aa", "bb")
+        self.at("aa").write_text("A\n")
+        self.at("bb", "b.txt").write_text("B\n")
+        self.assertNotIn("gen.txt", self.desk("verify"))
+
+    def test_带引号的值后面跟着跨行私钥也不漏(self):
+        for q in "\"'":
+            (self.root / ".env").write_text(f"SITE={q}小站{q}\nPK={q}---BEGIN\nabc+/\nZx9kQ2LmT8sPq3w==\n---END{q}\nexport B=1\n")
+            out = self.desk("check")
+            self.assertIn("（里面有 SITE、PK、B）", out)
 
     def test_另一个窗口在用就等(self):
         with open(self.root / ".git/one-desk-each.lock", "w") as f:
