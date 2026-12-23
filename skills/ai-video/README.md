@@ -10,6 +10,8 @@
 npx skills add Jun-Rex/rex-skills -g --skill ai-video
 ```
 
+配音那几步用的是另一个 Skill [`voice-clone`](../voice-clone/)，要用自己的声音配音就一起装上，把上面命令换成 `npx skills add Jun-Rex/rex-skills -g --skill ai-video --skill voice-clone`。
+
 电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。中间问你什么，一路按回车就行，最后问要不要再装 `find-skills`，那是安装工具自己的，不想要就选 No。
 
 装好后新开一个对话，说「用 ai-video 帮我做条视频」。
