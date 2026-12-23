@@ -1,18 +1,24 @@
 """一人一桌的回归测试：每条都是会弄丢、改坏用户代码的情况。不联网。用法：python3 scripts/test_desk.py"""
+import fcntl
 import json
 import os
+import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 DESK = Path(__file__).resolve().parent.parent / "skills/one-desk-each/scripts/desk.py"
 SERVER = """const fs=require('fs');if(!process.env.NOKEY&&!fs.existsSync('.env')){console.error('坏了');process.exit(1)}
+if(fs.existsSync('.env')&&fs.readFileSync('.env','utf8').includes('LONG')){console.error('Invalid key: '+fs.readFileSync('.env','utf8').split('LONG=')[1]);process.exit(1)}
+if(process.env.SLOW)process.on('SIGTERM',()=>{const t=setInterval(()=>{fs.mkdirSync('.cache',{recursive:true});fs.writeFileSync('.cache/x','1')},50);setTimeout(()=>process.exit(),1000)});
 const k=fs.existsSync('.env')?fs.readFileSync('.env','utf8'):'';if(k.includes('BAD')){console.error('连不上 '+k);process.exit(1)}
 require('http').createServer((q,r)=>r.end(fs.readFileSync('a.txt'))).listen(process.env.PORT)"""
 
@@ -55,8 +61,8 @@ class Desk(unittest.TestCase):
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "存")
 
-    def desk(self, *a, ok=True, cwd=None):
-        r = subprocess.run([sys.executable, DESK, *a], cwd=cwd or self.root, capture_output=True, text=True)
+    def desk(self, *a, ok=True, cwd=None, **env):
+        r = subprocess.run([sys.executable, DESK, *a], cwd=cwd or self.root, capture_output=True, text=True, env={**os.environ, **env})
         self.assertNotIn("Traceback", r.stderr)
         self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
         self.assertNotIn("super-secret-77", r.stdout + r.stderr)
@@ -64,6 +70,9 @@ class Desk(unittest.TestCase):
 
     def at(self, n, f="a.txt"):
         return self.root / ".desks" / n / f
+
+    def look(self, n):
+        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(self.state()["desks"][n]["url"], timeout=5).read().decode()
 
     def state(self):
         return json.loads((self.root / ".desks/state.json").read_text())
@@ -82,7 +91,7 @@ class Desk(unittest.TestCase):
         self.desk("clear", "--yes", "aa", "bb")
         self.assertFalse((self.root / ".desks").exists())
         self.assertEqual(self.git("branch", "--format=%(refname:short)"), "main")
-        self.assertNotIn(".desks", (self.root / ".git/info/exclude").read_text())
+        self.assertEqual(self.git("log", "--format=%s"), "收下：aa\n存")
 
     def test_跟用户原有的分支重名就不碰(self):
         self.git("branch", "desk/ui")
@@ -103,7 +112,7 @@ class Desk(unittest.TestCase):
         self.desk("clear", "--yes", "aa")
         self.assertTrue(self.at("bb").exists())
         self.git("worktree", "lock", ".desks/bb")
-        self.desk("clear", "--yes", "bb", ok=False)
+        self.assertIn("留着没动", self.desk("clear", "--yes", "bb", ok=False))
         self.assertTrue(self.at("bb").exists())
         self.git("worktree", "unlock", ".desks/bb")
         self.desk("clear", "--yes", "bb")
@@ -193,13 +202,22 @@ class Desk(unittest.TestCase):
 
     def test_摆到一半断了接着摆(self):
         p = subprocess.Popen([sys.executable, DESK, "set", "aa", "bb"], cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        p.stdout.readline()
-        time.sleep(0.2)
+        p.stdout.readline()  # aa 摆好了，bb 还没有
         p.kill()
         p.communicate()
-        self.assertIn("还没摆好", self.desk("verify", ok=False) if "bb" in self.state()["desks"] else "还没摆好")
+        self.assertIn("bb 还没摆好", self.desk("verify", ok=False))
         self.desk("set", "aa", "bb")
         self.desk("verify")
+
+    def test_分到一半断了重新分(self):
+        self.desk("set", "aa")
+        s = self.state()
+        s["desks"]["aa"].update(laid=False, ready=False)
+        (self.root / ".desks/state.json").write_text(json.dumps(s))
+        self.at("aa").unlink()
+        self.git("worktree", "lock", "--reason", "initializing", ".desks/aa")
+        self.desk("set", "aa")
+        self.assertTrue(self.at("aa").exists())
 
     def test_启动时自己生成的文件留着但不算改动(self):
         (self.root / "package.json").write_text(json.dumps({"scripts": {"predev": "echo 1 > gen.txt; echo 2 >> b.txt", "dev": "node s.js"}}))
@@ -231,6 +249,170 @@ class Desk(unittest.TestCase):
         self.git("config", "status.showUntrackedFiles", "no")
         (self.root / "新页面.txt").write_text("x")
         self.assertIn("新页面.txt", self.desk("set", "aa", ok=False))
+
+    def test_新文件被忽略规则挡住要说出来(self):
+        (self.root / ".gitignore").write_text("node_modules\n.env\ndata/\n")
+        self.save()
+        self.desk("set", "aa")
+        self.at("aa").write_text("A\n")
+        self.at("aa", "data").mkdir()
+        self.at("aa", "data/books.json").write_text("[]")
+        self.assertIn("data/books.json 被项目的忽略规则挡住", self.desk("verify"))
+        self.desk("keep", "aa")
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+
+    def test_桌子里的env又填了新钥匙_不盖也不算白填(self):
+        (self.root / ".env").write_text("X=BAD\n")
+        self.desk("set", "aa", ok=False)
+        self.at("aa", ".env").write_text("X=GOOD\n")
+        self.assertIn("留着没盖", self.desk("set", "aa"))
+        self.assertEqual(self.at("aa", ".env").read_text(), "X=GOOD\n")
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+
+    def test_没打开时在桌子里修好的算改动(self):
+        (self.root / "s.js").write_text("process.exit(1)")
+        self.save()
+        self.desk("set", "aa", ok=False)
+        self.at("aa", "s.js").write_text(SERVER)
+        self.desk("set", "aa")
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+        self.assertIn("改了 1 个文件：s.js", self.desk("verify"))
+
+    def test_钥匙进过桌子的历史也不带进原项目(self):
+        self.desk("set", "aa")
+        d = self.root / ".desks/aa"
+        self.git("add", "-f", ".env", cwd=d)
+        self.git("commit", "-q", "-m", "x", cwd=d)
+        self.assertIn(".env", self.desk("verify", ok=False))
+        self.git("rm", "-q", "--cached", ".env", cwd=d)
+        self.git("commit", "-q", "-m", "y", cwd=d)
+        self.at("aa").write_text("A\n")
+        self.desk("verify")
+        self.desk("keep", "aa")
+        self.assertEqual(self.git("log", "--full-history", "--oneline", "main", "--", ".env"), "")
+
+    def test_AI用git改名删除也存得下(self):
+        self.desk("set", "aa")
+        self.git("mv", "b.txt", "新 名.txt", cwd=self.root / ".desks/aa")
+        self.git("rm", "-q", "s.js", cwd=self.root / ".desks/aa")
+        self.at("aa", "s.js").write_text(SERVER + "//x")
+        self.assertIn("删掉了 b.txt", self.desk("verify"))
+        self.desk("keep", "aa")
+        self.assertTrue((self.root / "新 名.txt").exists())
+        self.assertFalse((self.root / "b.txt").exists())
+
+    def test_用户的提交检查不拦桌子(self):
+        for h in ("pre-commit", "commit-msg"):
+            (self.root / ".git/hooks" / h).write_text("#!/bin/sh\nexit 1\n")
+            (self.root / ".git/hooks" / h).chmod(0o755)
+        self.desk("set", "aa")
+        self.at("aa").write_text("A\n")
+        self.desk("verify")
+        self.desk("keep", "aa")
+
+    def test_收下又撤回的能再收全(self):
+        self.desk("set", "aa")
+        self.at("aa").write_text("A\n")
+        self.desk("verify")
+        self.desk("keep", "aa")
+        self.assertIn("没有新东西", self.desk("keep", "aa", ok=False))
+        self.git("revert", "--no-edit", "HEAD")
+        self.at("aa", "b.txt").write_text("B\n")
+        self.assertIn("a.txt、b.txt", self.desk("verify"))
+        self.desk("keep", "aa")
+        self.assertEqual((self.root / "a.txt").read_text(), "A\n")
+
+    def test_另一个窗口在用就等(self):
+        with open(self.root / ".git/one-desk-each.lock", "w") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            self.assertIn("另一个窗口", self.desk("set", "aa", ok=False))
+
+    def test_长钥匙截断前就盖掉_跨行私钥不当名字(self):
+        key = "eyJ" + "aB3x" * 80
+        (self.root / ".env").write_text(f'PK="---BEGIN\nabc+/\nQWxhZGRpbjpvcGVu==\n---END"\nLONG={key}\n')
+        self.assertNotIn("QWxhZGRp", self.desk("check"))
+        self.assertNotIn("eyJaB3x", self.desk("set", "aa", ok=False))
+
+    def test_终端设了代理也认得出本机网页(self):
+        self.desk("set", "aa", http_proxy="http://127.0.0.1:9", HTTP_PROXY="http://127.0.0.1:9", no_proxy="", NO_PROXY="")
+
+    def test_访达留下的文件不碍事(self):
+        self.desk("set", "aa")
+        (self.root / ".desks/.DS_Store").write_text("x")
+        self.desk("clear", "--yes", "aa")
+        self.desk("set", "aa")
+
+    def test_改完要重开_坏的不能收_好的不受连累(self):
+        self.desk("set", "aa", "bb")
+        self.at("aa", "s.js").write_text("坏了(")
+        self.at("bb", "s.js").write_text(SERVER.replace("r.end(", "r.end('新的'+"))
+        out = self.desk("verify", ok=False)
+        self.assertIn("aa：这张先不能收，改完以后打不开", out)
+        self.assertIn("bb：http", out)
+        self.assertIn("新的", self.look("bb"))
+        self.desk("keep", "aa", ok=False)
+        self.desk("keep", "bb")
+
+    def test_首页跳到别处不算打得开(self):
+        (self.root / "s.js").write_text("""require('http').createServer((q,r)=>{r.writeHead(302,{location:'http://localhost:'+process.env.OLD+'/'});r.end()}).listen(process.env.PORT)""")
+        self.save()
+        old = subprocess.Popen([sys.executable, "-m", "http.server", "0", "--bind", "127.0.0.1"], cwd=self.root, stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONUNBUFFERED": "1"})
+        port = re.search(r"port (\d+)", old.stdout.readline())[1]
+        out = self.desk("set", "aa", OLD=port)
+        old.kill()
+        old.communicate()
+        self.assertIn("那不是这张桌子", out)
+
+    def test_页面脚本坏了要说出来(self):
+        (self.root / "s.js").write_text("""require('http').createServer((q,r)=>{if(q.url!='/')r.writeHead(500);r.end('<script type="module" src="/main.js"></script>')}).listen(process.env.PORT)""")
+        self.save()
+        self.assertIn("/main.js 报错", self.desk("set", "aa"))
+
+    def test_后端端口写死就停下(self):
+        with socket.socket() as k:
+            k.bind(("127.0.0.1", 0))
+            port = k.getsockname()[1]
+        (self.root / "s.js").write_text(SERVER + f""";const a=require('http').createServer();a.on('error',e=>console.error(e.message));a.listen({port})""")
+        self.save()
+        self.assertIn("写死", self.desk("set", "aa", "bb", ok=False))
+
+    def test_收拾时网页真的关掉_关得慢也不留残渣(self):
+        self.desk("set", "aa", SLOW="1")
+        url = self.state()["desks"]["aa"]["url"]
+        self.desk("clear", "--yes", "aa")
+        with self.assertRaises(urllib.error.URLError):
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=3)
+        self.assertFalse((self.root / ".desks").exists())
+
+    def test_不带过去的文件会列出来(self):
+        (self.root / "local.txt").write_text("x")
+        self.assertIn("不会带过去：local.txt", self.desk("check"))
+
+    def test_网页没了再跑set会重开(self):
+        self.desk("set", "aa")
+        os.killpg(self.state()["desks"]["aa"]["pid"], signal.SIGKILL)
+        self.assertIn("打得开", self.desk("set", "aa"))
+        self.assertIn("一", self.look("aa"))
+
+    def test_原项目里有没存的就不收_也说得出是哪个(self):
+        self.desk("set", "aa")
+        self.at("aa").write_text("A\n")
+        (self.root / "b.txt").write_text("用户的\n")
+        self.assertIn("有变化", self.desk("verify"))
+        self.assertIn("b.txt", self.desk("keep", "aa", ok=False))
+        self.assertEqual((self.root / "b.txt").read_text(), "用户的\n")
+        self.assertEqual((self.root / "a.txt").read_text()[0], "一")
+
+    def test_端口被别人占了就换下一个(self):
+        self.desk("set", "aa")
+        port = self.state()["desks"]["aa"]["port"]
+        self.desk("clear", "--yes", "aa")
+        with socket.socket() as k:
+            k.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            k.bind(("127.0.0.1", port))
+            k.listen()
+            self.desk("set", "aa")
+            self.assertNotEqual(self.state()["desks"]["aa"]["port"], port)
 
 
 def one(name):
