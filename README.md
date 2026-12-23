@@ -25,6 +25,7 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 | Skill | 方向 | 一句话说明 | 适用工具 | 在线二级页 / 文档 |
 |---|---|---|---|---|
 | **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 把你的一件真事做成一条 AI 视频：它带你写稿，再找个没看过稿子的 AI 挑毛病，用你自己的声音配音，最后画好画面、配上字幕 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/ai-video/README.md) |
+| **[`voice-clone`](./skills/voice-clone/)** | 自媒体 / 配音 | 克隆你自己的声音：教你录一段好录音，用免费软件念几句，或者把整篇稿子一句一句配完，念错的重念，再给你一份字幕 | Claude Code / Codex | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/voice-clone/README.md) |
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 给自己电脑上跑的 AI 助手 Hermes 配一个小团队：一个带头分活，九个各管一摊。模型没换，60 道难题的综合得分从 71.7 提到 92.1 | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
 | **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 把旧简历改成能直接投的：每个项目讲清你做了什么、结果怎样。没有的数据不编，缺的替你标出来。国内校招、技术岗、海外英文三种版式 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 | **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
@@ -43,10 +44,8 @@ rex-skills/
 ├── scripts/check.py                   # 合并前自动跑：目录、名称、说明是否齐全
 └── skills/
     ├── ai-video/                      # 拿一件真事，做一条 AI 视频
-    │   ├── SKILL.md
-    │   ├── README.md
-    │   ├── references/voice.md        # 录六种语气、装配音模型、怎么跑
-    │   └── scripts/dub.py             # 逐句配音、听写核对、拼整轨和字幕
+    │   ├── SKILL.md                   # 配音那几步用 voice-clone
+    │   └── README.md
     ├── attention-router/              # 个人通知中心：什么时候该打断你
     │   ├── SKILL.md
     │   ├── README.md
@@ -61,11 +60,16 @@ rex-skills/
     │   ├── templates/                 # 3 套确定性 HTML 可视化报告模板
     │   ├── benchmarks/                # 60 题核心极限集 + 40 题增量集 + 45 题常驻回归集 + 复测脚本
     │   └── docs/                      # 强模型 4 步调优提示词
-    └── student-resume/                # 校招与技术岗简历重构 Skill
+    ├── student-resume/                # 校招与技术岗简历重构 Skill
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   ├── profiles.md                # PolicyFlow / Impact / Global 三套模板规范
+    │   └── conversion.md              # STAR 与逐页视觉验收清单
+    └── voice-clone/                   # 克隆你自己的声音
         ├── SKILL.md
         ├── README.md
-        ├── profiles.md                # PolicyFlow / Impact / Global 三套模板规范
-        └── conversion.md              # STAR 与逐页视觉验收清单
+        ├── references/                # VoiceStudio 怎么点、整篇稿子怎么配
+        └── scripts/dub.py             # 逐句配音、听写核对、拼整轨和字幕
 ```
 
 ---

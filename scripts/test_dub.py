@@ -1,11 +1,11 @@
-"""ai-video 配音脚本里不用装模型就能查的部分：比对、切字幕、哪句用哪个文件、重念时不丢旧的。用法：python3 scripts/test_ai_video.py"""
+"""voice-clone 配音脚本里不用装模型就能查的部分：比对、切字幕、哪句用哪个文件、重念时不丢旧的。用法：python3 scripts/test_dub.py"""
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/ai-video/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/voice-clone/scripts"))
 import dub  # noqa: E402
 
 
