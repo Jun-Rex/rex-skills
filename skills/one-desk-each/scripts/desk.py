@@ -86,14 +86,28 @@ def stuck(n, d):
     """摆好以后新冒出来、或者变了的被忽略文件：存不进 Git，收的时候带不过去"""
     return [f for f in ignored(desk(n)) if d.get("hidden", {}).get(f) != stamp(DESKS / n / f)]
 def fresh(n, d): return [x.split("\t") for x in git("diff", "--no-renames", "--name-status", d["base"], f"desk/{n}").splitlines()]
+def settle(n, d):
+    """收下的那次后来被用户整个撤掉了，就当没收过"""
+    if d.get("got") and git("merge-base", "--is-ancestor", d["got"], "HEAD", ok=True).returncode and git("diff", "--quiet", d["back"], "HEAD", "--", *d["files"], ok=True).returncode == 0:
+        d["base"] = d["from"]; del d["got"]
 def follow(n, d):
-    """把原项目最新的样子合进桌子，桌子上看到的就是收下以后的样子。撞上的地方两边都写进去，留给 AI 理顺"""
-    head = git("rev-parse", "HEAD")
+    """把原项目最新的样子合进桌子，桌子上看到的就是收下以后的样子。撞上的文字两边都写进去，留给 AI 理顺；别的撞法不猜，返回原因"""
+    head = git("rev-parse", "HEAD"); w = desk(n)
     r = git("merge-tree", "--write-tree", "--name-only", "--no-messages", f"--merge-base={d['base']}", f"desk/{n}", head, ok=True); out = r.stdout.splitlines()
-    if r.returncode > 1: sys.exit("没法合并：\n" + hide(r.stderr)[-800:])
-    d["base"], d["clash"] = head, sorted({*d.get("clash", []), *out[1:]})
-    if out[0] == git("rev-parse", f"desk/{n}^{{tree}}"): return False
-    git("merge", "-q", "--ff-only", git("commit-tree", out[0], "-p", f"desk/{n}", "-m", "跟上原来的项目"), cwd=desk(n)); return True
+    if r.returncode > 1: return "没法跟原来的项目合：" + hide(r.stderr)[-800:]
+    marked = {x.split(":", 1)[1] for x in git("grep", "-l", "-e", "^<<<<<<< ", out[0], "--", *out[1:], ok=True).stdout.splitlines()} if out[1:] else set()
+    odd = [f for f in out[1:] if f not in marked]
+    if odd: return f"跟原来的项目撞在 {few(odd)}，一边删了一边改了，或者是图片这类合不了的。问用户留哪边：留原项目的，让 AI 把桌子上这个文件弄成跟原项目一样；留桌子的，先收拾掉这张，照现在的项目重摆再做"
+    moved = git("diff", "--no-renames", "--name-only", f"desk/{n}", out[0]).splitlines()
+    for f in moved:  # 工具自己改过的先还原，重开网页时它会再改
+        if f in d["noise"] and d["noise"][f] == mark(w / f):
+            if git("cat-file", "-e", f"desk/{n}:{f}", ok=True).returncode: (w / f).unlink(missing_ok=True)
+            else: git("checkout", "-q", "--", f, cwd=w)
+    if moved:
+        r = git("merge", "-q", "--ff-only", git("commit-tree", out[0], "-p", f"desk/{n}", "-m", "跟上原来的项目"), cwd=w, ok=True)
+        if r.returncode: return "没法跟原来的项目合：" + hide(r.stderr)[-800:]
+        print(f"{n}：原来的项目有新内容，已经合进这张桌子")
+    d["base"], d["clash"] = head, sorted({*d.get("clash", []), *marked}); return ""
 
 def modules(d): return [f.rstrip("/") for f in git("ls-files", "--others", "--ignored", "--exclude-standard", "--directory", cwd=d).splitlines() if re.search(r"(^|/)node_modules/?$", f) and not f.startswith(".desks")]
 def installed(d):
@@ -173,7 +187,8 @@ def says(d): p = page(d); return "没开着" if p is None else "起来了，但"
 def busy(n): return "它要用的端口被占了，多半是端口写死在代码里，几份没法同时开。" if BUSY.search((DESKS / f"{n}.log").read_text(errors="ignore")) else ""
 def reopen(n, s):
     """重开已经摆好的桌子。重开时工具又会改它自己那几个文件，跟着记"""
-    d = s["desks"][n]; why = serve(n, s); d["noise"] = {f: mark(DESKS / n / f) for f in d["noise"]}; save(s); return why
+    d = s["desks"][n]; ai = work(n, d); why = serve(n, s)
+    d["noise"] = {f: m if f in ai else mark(DESKS / n / f) for f, m in d["noise"].items()}; save(s); return why
 
 def serve(n, s):
     """开这张桌子的网页，开不了就返回原因"""
@@ -198,16 +213,17 @@ def equip(n, s):
         r = subprocess.Popen(project()[0].split(), cwd=desk(n) / APP, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         try: out = r.communicate()[0]
         finally: r.poll() is None and r.kill()
-        if r.returncode or not installed(DESKS / n): sys.exit(f"{n} 的依赖没装好，先别派 AI：\n" + hide(out)[-1500:])
+        if r.returncode or not installed(DESKS / n): return "依赖没装好：\n" + hide(out)[-1500:]
     for m in modules(src) if src else ():
         to = desk(n) / m; shutil.rmtree(to, ignore_errors=True); to.parent.mkdir(parents=True, exist_ok=True)
         r = run(*(("/bin/cp", "-cR") if sys.platform == "darwin" else ("cp", "-a", "--reflink=auto")), src / m, to)
-        if r.returncode: sys.exit(f"{n} 的依赖没复制成，先别派 AI：\n{r.stderr[-800:]}")
+        if r.returncode: return "依赖没复制成：\n" + r.stderr[-800:]
+    return ""
 
 def lay(n, s, files):
     d = s["desks"][n]
     head = git("rev-parse", "HEAD")
-    if not d.get("laid") or d["base"] != head and not (work(n, d) or fresh(n, d)):  # 分到一半断过，或者照旧代码摆的又没人动过，重新分
+    if not d.get("laid") or d["base"] != head and not (work(n, d) or fresh(n, d) or any(mark(DESKS / n / f) != m for f, m in d["carried"].items())):  # 分到一半断过，或者照旧代码摆的又没人动过，重新分
         stop(d); d.update(base=head, laid=False, noise={}, carried={}); d.pop("before", None); save(s)
         git("worktree", "remove", "-f", "-f", DESKS / n, ok=True); git("branch", "-q", "-D", f"desk/{n}", ok=True); shutil.rmtree(DESKS / n, ignore_errors=True)
         git("worktree", "add", "-q", "-b", f"desk/{n}", DESKS / n, d["base"]); d["laid"] = True; save(s)
@@ -217,7 +233,7 @@ def lay(n, s, files):
         if to.exists() and mark(to) != d["carried"].get(f): mine_env.append(f); continue
         to.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(ROOT / f, to); d["carried"][f] = mark(to)
     if mine_env: print(f"{n} 里的 {few(mine_env)} 改过，留着没盖")
-    equip(n, s); why = serve(n, s); d["noise"] = {f: mark(DESKS / n / f) for f in changed(desk(n)) if f not in before}; del d["before"]
+    why = equip(n, s) or serve(n, s); d["noise"] = {f: mark(DESKS / n / f) for f in changed(desk(n)) if f not in before}; del d["before"]
     if why: save(s); sys.exit(f"{n} 这张桌子打不开，先别派 AI。常见原因是缺配置，或者端口写死在代码里。{why}")
     d["hidden"] = {f: stamp(DESKS / n / f) for f in ignored(DESKS / n) if f not in mine_env}; d["tested"] = git("rev-parse", f"desk/{n}"); d["ready"] = True; save(s)
 
@@ -276,10 +292,9 @@ def verify():
     half = [n for n in names if not s["desks"][n].get("ready")]
     if half: sys.exit("、".join(half) + " 还没摆好，先再跑一次 set")
     for n in names:
-        d = s["desks"][n]; why = store(n, d)
+        d = s["desks"][n]; desk(n); settle(n, d); why = store(n, d)
         if not why and d["base"] != git("rev-parse", "HEAD"):
-            if follow(n, d): print(f"{n}：原来的项目有新内容，已经合进这张桌子")
-            save(s); why = store(n, d)
+            why = follow(n, d); save(s); why = why or store(n, d)
         if not why and (d.get("tested") != git("rev-parse", f"desk/{n}") or page(d) is None):  # 有的项目不会自己更新，要用改完的代码重开
             why = reopen(n, s); why = "改完以后打不开。" + why if why else store(n, d); d["tested"] = git("rev-parse", f"desk/{n}")
         why = why or busy(n)
@@ -301,7 +316,7 @@ def keep(names):
     if branch() != s["branch"]: sys.exit("原来的项目换过分支了，先切回摆桌子时的那个，不然会收错地方")
     if changed(ROOT): sys.exit("原来的项目里有没存的改动，先问用户怎么办，别替他存、也别替他撤：" + few(changed(ROOT)))
     for n in names:
-        d = s["desks"][n]; late = work(n, d)
+        d = s["desks"][n]; desk(n); settle(n, d); late = work(n, d)
         if late or d.get("seen") != git("rev-parse", f"desk/{n}"): sys.exit(f"{n} 还没核对过，或者核对以后又变了，先再跑一次 verify。" + few(late))
         if not fresh(n, d): sys.exit(f"{n} 没有新东西可收")
     before = git("rev-parse", "HEAD"); tip, hit, files = stack(names, s)
@@ -310,7 +325,9 @@ def keep(names):
     if cover: sys.exit("一份都没收。原来的项目里有没进 Git 的同名文件，收下会盖掉它：" + few(cover))
     git("merge", "-q", "--ff-only", "--no-overwrite-ignore", tip)  # 结果早就合好了，这一步要么全进，要么不动
     s["main"] = tip
-    for n in names: d = s["desks"][n]; d.update(kept=True, base=d["seen"]); save(s)  # 先记上收到哪儿了，断在这里也不会重复收
+    for n in names:
+        d = s["desks"][n]; d.update({"kept": True, "got": tip, "back": before, "from": d["base"], "files": [f for _, f in fresh(n, d)], "base": d["seen"]})
+    save(s)
     again = git("diff", "--quiet", before, tip, "--", APP / "package.json", ok=True).returncode
     print("收下了：" + "、".join(names) + f"。收之前的位置是 {before[:8]}" + ("。依赖变了，原项目要重新装一次" if again else ""))
 
@@ -318,6 +335,7 @@ def clear(args):
     s = load(); names = [a for a in args if a != "--yes"]
     if "--yes" not in args:
         for n, d in s["desks"].items():
+            if mine(n): settle(n, d)
             whole = not d.get("laid") or mine(n) and not (work(n, d) or stuck(n, d) or fresh(n, d))
             print(f"要删 {DESKS / n}" + ("" if whole else "（有没收的改动，删了就没了）"))
         return print("还没删。用户同意了，跑 clear --yes " + " ".join(s["desks"]) if s["desks"] else "没有桌子")

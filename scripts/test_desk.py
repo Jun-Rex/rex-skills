@@ -342,6 +342,83 @@ class Desk(unittest.TestCase):
         self.desk("keep", "aa")
         self.assertEqual(((self.root / "a.txt").read_text()[0], (self.root / "b.txt").read_text()), ("一", "B\n"))
 
+    def test_图片或一删一改撞上_停下问人_不悄悄放行(self):
+        (self.root / "logo.png").write_bytes(b"\x89PNG\0old")
+        self.save()
+        self.desk("set", "aa", "bb", "cc")
+        self.at("aa", "b.txt").write_text("改了\n")
+        self.at("bb", "b.txt").unlink()
+        self.at("bb", "logo.png").write_bytes(b"\x89PNG\0bb")
+        self.at("cc", "logo.png").write_bytes(b"\x89PNG\0cc")
+        self.desk("verify")
+        self.desk("keep", "bb")
+        for _ in range(2):
+            out = self.desk("verify", ok=False)
+            self.assertIn("aa：这张先不能收，跟原来的项目撞在 b.txt", out)
+            self.assertIn("cc：这张先不能收，跟原来的项目撞在 logo.png", out)
+        self.desk("keep", "aa", ok=False)
+        self.desk("keep", "cc", ok=False)
+        self.assertFalse((self.root / "b.txt").exists())
+        self.assertIn(b"bb", (self.root / "logo.png").read_bytes())
+        self.at("aa", "b.txt").unlink()
+        self.assertIn("aa：http", self.desk("verify", ok=False))
+
+    def tool(self):
+        """每次启动都往 conf.txt 加一行的工具"""
+        (self.root / "package.json").write_text(json.dumps({"scripts": {"predev": "grep -q tool conf.txt || echo tool >> conf.txt", "dev": "node s.js"}}))
+        (self.root / "conf.txt").write_text("1\n2\n3\n4\n")
+        self.save()
+
+    def test_工具和AI都改过的文件_重启后再摆也不漏(self):
+        self.tool()
+        self.desk("set", "aa")
+        self.at("aa", "conf.txt").write_text("AI\n2\n3\n4\ntool\n")
+        os.killpg(self.state()["desks"]["aa"]["pid"], signal.SIGKILL)
+        self.desk("set", "aa")
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+        self.assertIn("改了 1 个文件：conf.txt", self.desk("verify"))
+
+    def test_原项目存了工具改的文件_桌子跟得上(self):
+        self.tool()
+        self.desk("set", "aa", "bb")
+        self.at("aa").write_text("A\n")
+        (self.root / "conf.txt").write_text("1\n2\n3\n4\ntool\n")
+        self.save()
+        self.assertIn("aa：http", self.desk("verify"))
+        self.desk("keep", "aa")
+        self.assertEqual((self.root / "a.txt").read_text(), "A\n")
+
+    def test_收下又整个退回_收拾时要提醒_还能再收(self):
+        self.desk("set", "aa")
+        self.at("aa").write_text("A\n")
+        self.desk("verify")
+        self.desk("keep", "aa")
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.assertIn("没收", self.desk("clear").splitlines()[0])
+        self.assertIn("改了 1 个文件：a.txt", self.desk("verify"))
+        self.desk("keep", "aa")
+        self.assertEqual((self.root / "a.txt").read_text(), "A\n")
+
+    def test_填过新钥匙的桌子_原项目变了也不重分(self):
+        (self.root / ".env").write_text("X=BAD\n")
+        self.desk("set", "aa", ok=False)
+        self.at("aa", ".env").write_text("X=GOOD\n")
+        (self.root / "b.txt").write_text("新\n")
+        self.save()
+        self.desk("set", "aa")
+        self.assertEqual(self.at("aa", ".env").read_text(), "X=GOOD\n")
+
+    def test_依赖没装好时修的也算改动(self):
+        shutil.rmtree(self.root / "node_modules")
+        p = {"scripts": {"dev": "node s.js", "preinstall": "exit 1"}}
+        (self.root / "package.json").write_text(json.dumps(p))
+        self.save()
+        self.assertIn("依赖没装好", self.desk("set", "aa", ok=False))
+        p["scripts"]["preinstall"] = "mkdir -p node_modules/x"
+        self.at("aa", "package.json").write_text(json.dumps(p))
+        self.desk("set", "aa")
+        self.assertIn("package.json", self.desk("verify"))
+
     def test_深处叫coverage的文件夹被忽略也要说(self):
         (self.root / ".gitignore").write_text("node_modules\n.env\ncoverage\n")
         self.save()
