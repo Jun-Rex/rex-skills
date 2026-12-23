@@ -29,6 +29,7 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 给自己电脑上跑的 AI 助手 Hermes 配一个小团队：一个带头分活，九个各管一摊。模型没换，60 道难题的综合得分从 71.7 提到 92.1 | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
 | **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 把旧简历改成能直接投的：每个项目讲清你做了什么、结果怎样。没有的数据不编，缺的替你标出来。国内校招、技术岗、海外英文三种版式 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 | **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
+| **[`one-desk-each`](./skills/one-desk-each/)** | 写代码 / 多个 AI 一起干 | 一人一桌：你说几件小事，它给每件事单独备一份代码，各派一个 AI 去改，改完几个版本一起打开，你说收哪个就收哪个。不用装 Orca | Claude Code / Codex，Mac 和 Linux | [使用说明](./skills/one-desk-each/README.md) |
 | **[`attention-router`](./skills/attention-router/)** | 通知 / 效率 | 合并 Codex、Claude Code 和后台任务的提醒，重复的合并、解决的撤回，只在需要你做决定时打扰你 | Codex / Claude Code | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [完整项目](https://github.com/Jun-Rex/attention-router) |
 
 *(本仓库会持续更新，后续对外公开的个人工作流、开发与创作类 Skill 都会统一收录在 `skills/` 目录下。)*
@@ -60,6 +61,10 @@ rex-skills/
     │   ├── templates/                 # 3 套确定性 HTML 可视化报告模板
     │   ├── benchmarks/                # 60 题核心极限集 + 40 题增量集 + 45 题常驻回归集 + 复测脚本
     │   └── docs/                      # 强模型 4 步调优提示词
+    ├── one-desk-each/                 # 一人一桌：几个 AI 同时干几件小事，互不改坏
+    │   ├── SKILL.md
+    │   ├── README.md
+    │   └── scripts/desk.py            # 摆桌子、核对、收下、收拾
     ├── student-resume/                # 校招与技术岗简历重构 Skill
     │   ├── SKILL.md
     │   ├── README.md
