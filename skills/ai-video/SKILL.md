@@ -46,7 +46,7 @@ description: 拿用户的一件真事，带他用自己的 AI 工具和电脑做
 
 - **做出来是什么样。** 他自己的声音，加上你写代码画的画面和字幕。想要电影那种真人实景的，这套做不了。
 - **要他做什么。** 念一分半钟的录音，中间看几次稿子，听两遍声音。
-- **他的电脑能不能用克隆的声音配音。** 配音用另一个 Skill `voice-clone`。没装就先替他装上，`npx skills add Jun-Rex/rex-skills -g --skill voice-clone`，装好直接读它文件夹里的 `SKILL.md`。电脑够不够用你自己查，要求在它的 `references/whole-script.md` 开头。带不动就现在说，后面请他自己念。
+- **他的电脑能不能用克隆的声音配音。** 配音用另一个 Skill `voice-clone`。没装就先替他装上，`npx skills add Jun-Rex/rex-skills -g -y --skill voice-clone`，装好直接读它文件夹里的 `SKILL.md`。电脑够不够用你自己查，要求在它的 `references/whole-script.md` 开头。带不动就现在说，后面请他自己念。
 
 写进 `真事.md`，开头记平台和横竖，每个数后面写从哪儿查的，你自己算出来的写清怎么算的。只是「我记得」的数，标上「没查到」，稿子和画面里都不用。
 
@@ -94,7 +94,7 @@ description: 拿用户的一件真事，带他用自己的 AI 工具和电脑做
 
 配音照着字面念，给人看的写法它会念错。`字幕稿.txt` 不动，再写一份 `配音稿.txt`，行数一样，每行写成 `语气|要念的话`。
 
-数字、多音字、生僻字怎么写，六种语气怎么挑，都在 `voice-clone` 的 `SKILL.md` 第 5 步和 `references/whole-script.md`。
+数字、多音字、生僻字怎么写，六种语气怎么挑，都在 `voice-clone` 的 `SKILL.md` 第 4 步和 `references/whole-script.md`。
 
 ## 5. 录六种语气
 
@@ -106,9 +106,9 @@ description: 拿用户的一件真事，带他用自己的 AI 工具和电脑做
 
 ## 6. 配音，再听一遍
 
-照 `voice-clone` 的 `references/whole-script.md` 装、跑、看 `听写.md`。最后拼成 `配音.wav`，配好 `字幕.srt` 和 `时间.json`。
+照 `voice-clone` 的 `references/whole-script.md` 装、跑、看 `听写.md`，再照它第 6 步听一遍。最后拼成 `配音.wav`，配好 `字幕.srt` 和 `时间.json`。
 
-再请他把 `配音.wav` 从头听一遍。他点头，声音就定了。
+请他把 `配音.wav` 从头听完，他点头，声音就定了。
 
 ## 7. 声音定了，再做画面
 
