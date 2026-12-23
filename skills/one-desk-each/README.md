@@ -8,7 +8,7 @@
 npx skills add Jun-Rex/rex-skills -g --skill one-desk-each
 ```
 
-电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上。装好后新开一个对话就能用。
+电脑上要有 [Node.js](https://nodejs.org/) 22.20 以上、Python 3 和 Git 2.38 以上，后两样 Mac 装过苹果的开发工具就有。装好后新开一个对话就能用。
 
 没装成也不要紧，把下面这句粘给你的 AI，先查一遍：
 
@@ -16,7 +16,7 @@ npx skills add Jun-Rex/rex-skills -g --skill one-desk-each
 
 ## 怎么用
 
-在你的项目里打开 Claude Code，说：
+在你的项目里打开 Claude Code 或 Codex，说：
 
 > 帮我同时干这三件事：404 页换个样子，登录报错改成中文，书架加个搜索框。
 
@@ -25,6 +25,8 @@ npx skills add Jun-Rex/rex-skills -g --skill one-desk-each
 3. 一张桌子派一个 AI 去改。
 4. 干完给你几个网址，一起打开看。你说收哪几个，它就收哪几个。
 5. 你说收拾，它先列出要删什么，你同意了才删。
+
+中间会弹几次「能不能运行这个命令」，看清是 `desk.py` 或者改桌子里的文件，点同意就行。
 
 ## 适合什么，不适合什么
 
@@ -38,8 +40,8 @@ npx skills add Jun-Rex/rex-skills -g --skill one-desk-each
 
 - 在项目里建一个 `.desks` 文件夹放桌子，收拾的时候一起删掉。这个文件夹不会进你的 Git。
 - `.env` 这类配置文件会原样复制到每张桌子。脚本只报钥匙的名字，也交代了 AI 不去看内容，但没有硬拦。
-- 你说收，它才往你的项目里存。撞上了会退回收之前的样子。
-- 不推送到网上，不碰数据库。几张桌子连的是同一个数据库，改数据库的活别同时开。
+- 你说收，它才往你的项目里存。它先在旁边把结果合好，撞上了就一份都不收，你的项目不会动。
+- 不推送到网上。几张桌子连的是同一个数据库，改数据库的活别同时开。你的项目要是一启动就建表、迁移，每张桌子都会跑一遍，它会先告诉你。
 
 ## 跟 Claude Code 自带的 /batch 有什么不一样
 
