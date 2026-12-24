@@ -24,6 +24,7 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 
 | Skill | 方向 | 一句话说明 | 适用工具 | 在线二级页 / 文档 |
 |---|---|---|---|---|
+| **[`everyday-ai`](./skills/everyday-ai/)** | 日常 / 用好 AI | 十一句话，让 AI 先问清楚再动手，不替你编，先做一小份给你看，再把你改过的地方记下来 | Claude Code / Codex，也能整段贴进豆包这类聊天 AI | [主页详情](https://rex.openduckframe.cn/#work/everyday-ai) · [使用说明](./skills/everyday-ai/README.md) |
 | **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 把你的一件真事做成一条 AI 视频：它带你写稿，再找个没看过稿子的 AI 挑毛病，用你自己的声音配音，最后画好画面、配上字幕 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/ai-video/README.md) |
 | **[`voice-clone`](./skills/voice-clone/)** | 自媒体 / 配音 | 克隆你自己的声音：教你录一段好录音，用免费软件念几句，或者把整篇稿子一句一句配完，念错的重念，再给你一份字幕 | Claude Code / Codex | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/voice-clone/README.md) |
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 给自己电脑上跑的 AI 助手 Hermes 配一个小团队：一个带头分活，九个各管一摊。模型没换，60 道难题的综合得分从 71.7 提到 92.1 | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
@@ -53,6 +54,7 @@ rex-skills/
     │   ├── references/                # 接入、渠道、交接等说明
     │   └── scripts/                   # 收件箱与路由命令
     ├── boss-greeting/                 # BOSS 直聘打招呼消息
+    ├── everyday-ai/                   # 普通人用好 AI 的十一句话
     ├── hermes-local-team/             # 本地多专家 Hermes 配置、报告模板、极限评测集与 4 步调优提示词
     │   ├── SKILL.md
     │   ├── README.md
