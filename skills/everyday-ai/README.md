@@ -1,14 +1,16 @@
 # 普通人用好 AI
 
-十一句话，写东西、改文章、整理文件、盯通知、解难题都用得上。让 AI 先问清楚再动手，不替你编，先做一小份给你看，再把你改过的地方记下来。
+十一句话，写东西、改文章、解难题都用得上。让 AI 先问清楚再动手，不替你编，先做一小份给你看。
+
+要它整理电脑里的文件、定时盯通知，得用 WorkBuddy、Claude Code 这类能动手的 AI。普通聊天对话碰不到你的文件，也不会到点自己跑。
 
 ## 不用装，复制就能用
 
-用豆包、Kimi、ChatGPT 这类聊天 AI 的，打开 [SKILL.md](./SKILL.md)，把全文复制进对话，接着说你要做什么。不想在 GitHub 上找，[我的主页](https://rex.openduckframe.cn/#work/everyday-ai)上有一个按钮，点一下就复制好了。
+打开[我的主页](https://rex.openduckframe.cn/#work/everyday-ai)，点「复制全文」，贴进豆包、Kimi、WorkBuddy 的对话，接着说你要做什么。也可以打开 [SKILL.md](./SKILL.md) 自己复制。
 
 换一个新对话，要再贴一次。你用的 AI 要是能存固定要求，存进去就不用每次贴。
 
-## 装进 AI 工具
+## 装进 Claude Code、Codex
 
 ```bash
 npx skills add Jun-Rex/rex-skills -g --skill everyday-ai
@@ -20,5 +22,5 @@ npx skills add Jun-Rex/rex-skills -g --skill everyday-ai
 
 - 它会先问你几个问题。答得越具体，写出来越像你要的。
 - 它写了【待填】的地方，是你没说过的事，自己补上，别空着交。
-- 改完让它总结成三句话，存下来，下次一起发给它。
+- 你改完以后，把改好的那一版发回给它，它才总结得出你改了哪里。总结的三句话你存着，下次一起发给它。
 - 身份证、客户资料别往里贴。它会提醒你，可贴进去的已经发出去了。
