@@ -27,7 +27,7 @@ npx skills add Jun-Rex/rex-skills -g --skill student-resume
 | **[`everyday-ai`](./skills/everyday-ai/)** | 日常 / 用好 AI | 十一句话，让 AI 先问清楚再动手，不替你编，先做一小份给你看。你改完，它把改动总结成三句话，你存着下次再发给它 | 整份贴进豆包、WorkBuddy 就能用，也能装进 Claude Code / Codex | [主页详情](https://rex.openduckframe.cn/#work/everyday-ai) · [使用说明](./skills/everyday-ai/README.md) |
 | **[`ai-video`](./skills/ai-video/)** | 自媒体 / 做视频 | 把你的一件真事做成一条 AI 视频：它带你写稿，再找个没看过稿子的 AI 挑毛病，用你自己的声音配音，最后画好画面、配上字幕 | Claude Code / Codex，写稿那几步也能贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/ai-video/README.md) |
 | **[`voice-clone`](./skills/voice-clone/)** | 自媒体 / 配音 | 克隆你自己的声音：教你录一段好录音，用免费软件念几句，或者把整篇稿子一句一句配完，念错的重念，再给你一份字幕 | Claude Code / Codex | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/voice-clone/README.md) |
-| **[`vfx`](./skills/vfx/)** | 自媒体 / 视效 | 照着 Rex 视频里的特效镜头，做一条你自己的。比如「钻进一个字」：镜头冲进屏幕上的字，穿过小灯、线路和芯片，再退出来，字换成你的 | Claude Code / Codex。Linux 上跑过，Windows 和 Mac 有别的路，看说明 | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/vfx/README.md) |
+| **[`vfx`](./skills/vfx/)** | 自媒体 / 视效 | 照着 Rex 视频里的特效镜头，做一条你自己的。有十四条，比如钻进一个字、365 个自己站在身后、手搓一颗地球、塑料凳版动物世界，字和内容换成你的 | Claude Code / Codex。Linux 上跑过，Windows 和 Mac 有别的路，看说明 | [主页介绍](https://rex.openduckframe.cn/#works/skills) · [使用说明](./skills/vfx/README.md) |
 | **[`hermes-local-team`](./skills/hermes-local-team/)** | 本地 Agent / 多智能体 | 给自己电脑上跑的 AI 助手 Hermes 配一个小团队：一个带头分活，九个各管一摊。模型没换，60 道难题的综合得分从 71.7 提到 92.1 | Hermes / Codex / Claude Code / Astra | [主页详情](https://rex.openduckframe.cn/#work/hermes-local-team) · [实战长文](https://rex.openduckframe.cn/knowledge/ai/hermes-local-team.html) |
 | **[`student-resume`](./skills/student-resume/)** | 求职 / 简历重构 | 把旧简历改成能直接投的：每个项目讲清你做了什么、结果怎样。没有的数据不编，缺的替你标出来。国内校招、技术岗、海外英文三种版式 | Claude Code / Codex / Cursor / WorkBuddy | [主页详情](https://rex.openduckframe.cn/#work/student-resume) |
 | **[`boss-greeting`](./skills/boss-greeting/)** | 求职 / 打招呼 | 按你的简历和想投的岗位，写一条 BOSS 直聘打招呼消息，再配一句已读不回时的跟进 | Claude Code / Codex，也能整段贴进聊天 AI | [主页介绍](https://rex.openduckframe.cn/#works/skills) |
@@ -76,8 +76,7 @@ rex-skills/
     ├── vfx/                           # 视效：照着视频里的特效镜头做一条自己的
     │   ├── SKILL.md                   # 有哪几条、每条都一样的规矩
     │   ├── README.md
-    │   └── recipes/                   # 一条片子一个文件夹
-    │       └── dive-into-a-word/      # 钻进一个字：RECIPE.md 是做法，source/ 是源码
+    │   └── recipes/                   # 一条片子一个文件夹：RECIPE.md 是做法，source/ 是源码
     └── voice-clone/                   # 克隆你自己的声音
         ├── SKILL.md
         ├── README.md

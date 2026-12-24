@@ -1,0 +1,7 @@
+# 只写最外层的几个，其余由 uv 按这几个配。
+bpy==5.3.1
+numba==0.68.1
+numpy==2.5.5
+pillow==13.0.0
+scikit-image==0.26.0
+scipy==1.18.1

@@ -1,6 +1,6 @@
 ---
 name: vfx
-description: 照 Rex 视频里的视效短片，帮用户做出同款，把里面的字或内容换成他自己的，从源码一直渲到能发的成片。用户说「复刻这条视频」「我也想做一个一样的」「把这个特效换成我的字」「照着 Rex 那条做一条」「做个视效片」「做个钻进一个字那样的」时使用。
+description: 照 Rex 视频里的视效短片，帮用户做出同款，把里面的字或内容换成他自己的，从源码一直渲到能发的成片。用户说「复刻这条视频」「我也想做一个一样的」「把这个特效换成我的字」「照着 Rex 那条做一条」「做个视效片」「做个卡点 MV」时使用，点名「钻进一个字」「老己辛苦了」「手搓地球」「塑料凳大迁徙」这类片子时也用。
 ---
 
 # 照着做一条视效短片
@@ -12,6 +12,19 @@ description: 照 Rex 视频里的视效短片，帮用户做出同款，把里�
 | 做出来什么 | 先问他什么 | 做法 |
 |---|---|---|
 | **钻进一个字**：20 秒，镜头冲进屏幕上的一个字，穿过小灯、线路、芯片，掉进数字海，再退出来拼回这个字 | 换成哪个字 | [recipes/dive-into-a-word](recipes/dive-into-a-word/RECIPE.md) |
+| **老己，辛苦了**：39 秒，除夕夜推门前一回头，这一年的 365 个自己都站在身后，一个个走上来抱住他，最后出来一句话 | 结尾写什么，主角穿什么颜色，这一年有哪几件事想放进去 | [recipes/thank-you-me](recipes/thank-you-me/RECIPE.md) |
+| **一扇窗到一座城**：22 秒，镜头从一扇窗一直退成一座城，每一次记录亮一扇窗，最后一片片灭到只剩一扇 | 一扇窗代表什么，次数从哪来，三处字写什么 | [recipes/window-to-city](recipes/window-to-city/RECIPE.md) |
+| **愿望灯**：两段。12 秒点亮一盏灯，出一句话；33 秒满天的灯，一条愿望一盏，最后收成一条河 | 做哪一段，灯下写哪句话，愿望收了没有，最后那盏灯写什么 | [recipes/wish-lanterns](recipes/wish-lanterns/RECIPE.md) |
+| **小马和小羊**：38 秒新年动画，小马叼着灯笼跑过四季，零点把灯交给小羊，最后天上显出你的祝福 | 结尾写什么祝福、落谁的名字，小马小羊要不要换颜色 | [recipes/pony-and-lamb](recipes/pony-and-lamb/RECIPE.md) |
+| **一个字的诞生**：40 秒，一句问话冲进屏幕，十五万个小家伙里最胆小的那个被选中，和同伴手拉手连成一句回答 | 屏幕上打什么问话，AI 回哪两句短话 | [recipes/birth-of-a-word](recipes/birth-of-a-word/RECIPE.md) |
+| **手搓地球**：33.5 秒，两手搓出一颗地球，一路钻到一扇还亮着的窗，天上一只大手给加班的人拧亮月亮，再退回手心 | 窗里的人穿什么颜色，结尾写不写字，要不要换成自己的手 | [recipes/hand-rolled-earth](recipes/hand-rolled-earth/RECIPE.md) |
+| **电脑拼成火箭**：17 秒，一台电脑炸成 2082 个零件，一个不少拼成火箭，点火飞走 | 火箭两边写什么字，空格键上刻什么，屏幕换不换成自己的照片 | [recipes/pc-to-rocket](recipes/pc-to-rocket/RECIPE.md) |
+| **咖啡落地之前**：16 秒，咖啡甩出桌边那一刻停住，屏幕上每蹦一块字，满屋子涌出一片数字，咖啡砸地后落两行字 | 最后两行字写什么，屏幕上蹦什么字 | [recipes/before-coffee-lands](recipes/before-coffee-lands/RECIPE.md) |
+| **塑料凳大迁徙**：40 秒，照动物纪录片的样子，拍一大群红色塑料凳迁徙、过河、被办公转椅追、叠成柱子 | 十句旁白说什么，最后那一嗓子喊什么，自己录还是先用电脑念的 | [recipes/plastic-stool-migration](recipes/plastic-stool-migration/RECIPE.md) |
+| **懂你意思**：35 秒搞笑动画，两个大爷点了点头，一路传到楼、桥、山和月亮，一句话飞满全屏，最后大爷摘下耳机「啊？」 | 满天飞的那句话换成什么，那声「啊？」要不要用自己录的 | [recipes/i-get-you](recipes/i-get-you/RECIPE.md) |
+| **一群人一起往上走**：一分十几秒到八十几秒，五个快撑不住的人互相扶一把，副歌一响，五条街一起跑起来 | 用哪首歌（要有权用），最后那行字写什么，画面里的几句话换不换，要不要字幕 | [recipes/crowd-mv](recipes/crowd-mv/RECIPE.md) |
+| **卡着鼓点的 MV**：一分钟左右，镜头钻进老电脑，一扇窗口跳几年，一路冲到今天，动作全踩在你那首歌的拍子上 | 用哪首歌（要有权用），年份和屏幕里的字换不换，要不要字幕 | [recipes/beat-synced-mv](recipes/beat-synced-mv/RECIPE.md) |
+| **倒着走的钟**：56 秒左右的黑白动画，只有一种颜色，全世界倒着走，只有一个人往前走，卡着拍子 | 有没有自己有权用的歌，副歌从第几秒开始，要不要歌词字幕，那一种颜色用什么 | [recipes/reverse-clock](recipes/reverse-clock/RECIPE.md) |
 
 他没说做哪条，就把表里的念给他挑。挑好了，先把那条的 `RECIPE.md` 读完再动手。命令、要什么电脑、怎么检查都在里面，下面是每条都一样的规矩。
 
@@ -80,7 +93,7 @@ WSL2 是微软自带的功能，在 Windows 里开一个 Linux。
 3. 进去先照上面那几句再查一遍，系统版本和处理器都要对得上。对不上就停下来告诉他，别接着花额度。
 4. 它一阵子没动静会自己停。渲的时候开着这句，让它一直有字往外冒：
    ```bash
-   while pgrep -f '[r]ender.py' >/dev/null; do date; sleep 60; done
+   while pgrep -f '[r]ender\.|[m]ake\.' >/dev/null; do date; sleep 60; done
    ```
 5. 小样和成片都要拿回来看。用 `gh` 的，在他自己电脑上跑，路径从云端的用户目录算起：
    ```bash
