@@ -1,8 +1,0 @@
-// 把 工作/字幕/词.json 画成一条一条透明的字幕，每帧一张，1920×230，贴在画面最底下。由 render.sh 调用。
-const path=require('path'),fs=require('fs'),http=require('http'),pw=require('playwright');const D=__dirname,R=path.join(process.env.MV_WORK,'字幕');if(!fs.existsSync(R+'/词.json'))process.exit(0);
-const TL=JSON.parse(fs.readFileSync(R+'/拍.json'));const step=+(process.env.MV_STEP||1),all=Array.from({length:TL.total},(_,k)=>k).filter(f=>f%step===0);
-const J=JSON.parse(fs.readFileSync(R+'/词.json'));J[J.length-1].last=!!J[J.length-1].cut;
-const sv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url);const ok=(d,t)=>{s.setHeader('content-type',t);s.end(d)};if(u==='/')return ok(fs.readFileSync(D+'/subtitles.html'),'text/html;charset=utf-8');if(u==='/词.json')return ok(JSON.stringify(J),'application/json');if(u==='/拍.json')return ok(JSON.stringify(TL),'application/json');if(u.startsWith('/n/')){try{return ok(fs.readFileSync(path.join(process.env.MV_NODE_MODULES,u.slice(3))),'font/woff2')}catch{}}s.statusCode=404;s.end()});
-(async()=>{await new Promise(k=>sv.listen(0,'127.0.0.1',k));const b=await pw.chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.error(e.stack);process.exit(1)});await p.goto(`http://127.0.0.1:${sv.address().port}/`);await p.waitForFunction('window.ok',null,{timeout:20000});let n=0,blank=null;
-for(const f of all){const o=path.join(R,'帧',`f${String(f).padStart(4,'0')}.png`);fs.mkdirSync(path.dirname(o),{recursive:true});const has=await p.evaluate(f=>draw(f),f);if(!has&&blank){fs.writeFileSync(o,blank);continue}
-const d=Buffer.from((await p.evaluate(()=>document.getElementById('c').toDataURL('image/png'))).split(',')[1],'base64');if(!has)blank=d;else n++;fs.writeFileSync(o,d)}await b.close();sv.close();console.log('画了',all.length,'帧，有字的',n)})();

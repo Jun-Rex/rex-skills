@@ -1,9 +1,0 @@
-bpy==5.2.6
-numpy==2.5.5
-scipy==1.18.1
-pillow==13.0.0
-opencv-python-headless==5.1.0.95
-netCDF4==1.7.6
-cftime==1.6.7
-pyshp==3.2.0
-basemap-data==2.0.0
