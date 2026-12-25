@@ -1,7 +1,0 @@
-<body style="margin:0;background:#000"><canvas id=c style="display:block"></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type=module>
-const q=new URLSearchParams(location.search),W=+(q.get('w')||1920),H=+(q.get('h')||1080);
-import {fonts} from '/util.mjs'; await fonts(); await Promise.all(['16px Unifont','20px "WenQuanYi Zen Hei Sharp"','20px "WenQuanYi Zen Hei"'].map(f=>document.fonts.load(f).catch(()=>0)));
-const {Engine}=await import('/engine.mjs'); const {build}=await import('/director.mjs');
-const E=new Engine(document.getElementById('c'),W,H); const api=await build(E,(q.get('only')||'').split('').filter(Boolean).map(Number)); window.api=api;
-const px=new Uint8Array(4);window.go=(k,b,sub)=>{const t=performance.now();const s=api.go(k,b,sub);if(k==='crt')return s.toDataURL('image/png');const g=E.r.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return Math.round(performance.now()-t)};window.ok=1;
-</script>
